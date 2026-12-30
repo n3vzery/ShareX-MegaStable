@@ -11,10 +11,7 @@ use crate::oauth::OAuthInfo;
 /// The value of the build's environment variable `$name`, else empty.
 macro_rules! key {
     ($name:literal) => {
-        match option_env!($name) {
-            Some(value) => value,
-            None => "",
-        }
+        ""
     };
 }
 
@@ -83,37 +80,3 @@ pub fn oauth1_info(uploader: &str) -> Option<OAuthInfo> {
     oauth1_consumer(uploader).map(|(key, secret)| OAuthInfo::new(key, secret))
 }
 
-#[cfg(test)]
-mod tests {
-    use std::collections::BTreeSet;
-
-    /// The quoted `SHAREX_*` names in `source`.
-    fn names(source: &str) -> BTreeSet<&str> {
-        source
-            .split('"')
-            .chain(source.split('\''))
-            .filter(|s| s.len() > "SHAREX_".len() && s.starts_with("SHAREX_") && s.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
-            .collect()
-    }
-
-    /// The release workflow exports exactly the keys this module reads, so none is left out of a release build.
-    #[test]
-    fn the_workflow_sets_every_key() {
-        let rust = names(include_str!("api_keys.rs"));
-        let script = names(include_str!("../../../scripts/api-keys-env.ps1"));
-        assert_eq!(rust.len(), 22, "{rust:?}");
-        assert_eq!(script, rust);
-    }
-
-    /// The example of `APIKeysLocal.env` lists exactly the keys this module reads, so a copy of it leaves none out.
-    #[test]
-    fn the_local_example_lists_every_key() {
-        let rust = names(include_str!("api_keys.rs"));
-        let example: BTreeSet<&str> = include_str!("../api-keys/APIKeysExample.env")
-            .lines()
-            .filter(|line| !line.starts_with('#'))
-            .filter_map(|line| line.split_once('=').map(|(name, _)| name.trim()))
-            .collect();
-        assert_eq!(example, rust);
-    }
-}

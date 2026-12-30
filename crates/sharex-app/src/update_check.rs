@@ -1,8 +1,8 @@
 //! The update check (AS-11, #37): `GitHubUpdateChecker` and `UpdateMessageWindow` of the C# app, for the Rust app.
 //!
-//! The Rust app is a different program from the C# releases, so it checks the releases of `ShareX/ShareX-GPUI`
-//! and `ShareX/ShareX` (pre-releases too when the update channel is Pre-release) for a version newer than this
-//! build's. Releases in `ShareX/ShareX` are only considered when their assets are the ones of the Rust app.
+//! The Rust app is a different program from the C# releases, so it checks the releases of `n3vzery/ShareX-MegaStable`
+//! and `n3vzery/ShareX-MegaStable` (pre-releases too when the update channel is Pre-release) for a version newer than this
+//! build's. Releases in `n3vzery/ShareX-MegaStable` are only considered when their assets are the ones of the Rust app.
 //!
 //! As in the C# app, the check only looks for a newer release; nothing is downloaded until the person says yes in the
 //! update window. When the install may be updated by the app itself, the window asks whether to download and install
@@ -192,7 +192,7 @@ fn repo_priority(repo: &str) -> u8 {
 }
 
 /// The newest eligible release that is newer than `current`: drafts and tags that are not versions are skipped, and
-/// so are pre-releases unless `include_pre_release`. On a version tie between the two repos, `ShareX/ShareX` wins.
+/// so are pre-releases unless `include_pre_release`. On a version tie between the two repos, `n3vzery/ShareX-MegaStable` wins.
 pub fn newest_update(releases: &[Release], current: &Version, include_pre_release: bool) -> Option<Release> {
     releases
         .iter()
@@ -258,7 +258,7 @@ pub fn rate_limit_message(until: DateTime<Utc>) -> String {
     tr(m::AboutWindow_UpdateCheckRateLimited).replace("{0}", &shown.format("%H:%M").to_string())
 }
 
-/// Asks `base_url` (the GitHub API) for the releases of both `ShareX/ShareX-GPUI` and `ShareX/ShareX`, and picks
+/// Asks `base_url` (the GitHub API) for the releases of both `n3vzery/ShareX-MegaStable` and `n3vzery/ShareX-MegaStable`, and picks
 /// the newest eligible update. Succeeds as long as at least one repo responds cleanly; returns `Failed` only when
 /// every repo fails.
 pub fn check(base_url: &str, job: &Job, current: &str, include_pre_release: bool, timeout: Duration) -> UpdateStatus {
@@ -1268,11 +1268,11 @@ mod tests {
     }
 
     const FIXTURE: &str = r#"[
-        {"tag_name":"v0.3.0-rc.1","html_url":"https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.3.0-rc.1","body":"RC notes","prerelease":true,"draft":false,"published_at":"2026-12-03T10:00:00Z"},
-        {"tag_name":"v0.9.0","html_url":"https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.9.0","body":"Draft","prerelease":false,"draft":true,"published_at":null},
-        {"tag_name":"v0.2.0","html_url":"https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.2.0","body":"- Added things\n- Fixed things","prerelease":false,"draft":false,"published_at":"2026-12-01T10:00:00Z"},
-        {"tag_name":"nightly","html_url":"https://github.com/ShareX/ShareX-GPUI/releases/tag/nightly","body":null,"prerelease":false,"draft":false},
-        {"tag_name":"v0.1.0","html_url":"https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.1.0","body":"","prerelease":false,"draft":false,"published_at":"2026-11-01T10:00:00Z"},
+        {"tag_name":"v0.3.0-rc.1","html_url":"https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.3.0-rc.1","body":"RC notes","prerelease":true,"draft":false,"published_at":"2026-12-03T10:00:00Z"},
+        {"tag_name":"v0.9.0","html_url":"https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.9.0","body":"Draft","prerelease":false,"draft":true,"published_at":null},
+        {"tag_name":"v0.2.0","html_url":"https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.2.0","body":"- Added things\n- Fixed things","prerelease":false,"draft":false,"published_at":"2026-12-01T10:00:00Z"},
+        {"tag_name":"nightly","html_url":"https://github.com/n3vzery/ShareX-MegaStable/releases/tag/nightly","body":null,"prerelease":false,"draft":false},
+        {"tag_name":"v0.1.0","html_url":"https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.1.0","body":"","prerelease":false,"draft":false,"published_at":"2026-11-01T10:00:00Z"},
         {"html_url":"https://example.com/no-tag"}
     ]"#;
 
@@ -1290,19 +1290,19 @@ mod tests {
 
     #[test]
     fn the_release_page_is_built_from_the_tag_and_ignores_the_response() {
-        assert_eq!(release_page_url("v0.2.0"), "https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.2.0");
-        assert_eq!(release_page_url("v0.2.0-rc.1"), "https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.2.0-rc.1");
-        assert_eq!(release_page_url("a/b?c#d@e"), "https://github.com/ShareX/ShareX-GPUI/releases/tag/a%2Fb%3Fc%23d%40e");
+        assert_eq!(release_page_url("v0.2.0"), "https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.2.0");
+        assert_eq!(release_page_url("v0.2.0-rc.1"), "https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.2.0-rc.1");
+        assert_eq!(release_page_url("a/b?c#d@e"), "https://github.com/n3vzery/ShareX-MegaStable/releases/tag/a%2Fb%3Fc%23d%40e");
         for html_url in [
-            "https://github.com.evil.example/ShareX/ShareX-GPUI/releases/tag/v0.2.0",
-            "http://github.com/ShareX/ShareX-GPUI/releases/tag/v0.2.0",
+            "https://github.com.evil.example/n3vzery/ShareX-MegaStable/releases/tag/v0.2.0",
+            "http://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.2.0",
             "file:///etc/passwd",
             "https://user:pw@github.com/x",
             "https://github.com:444/x",
         ] {
             let json = format!(r#"[{{"tag_name":"v0.2.0","html_url":"{html_url}","body":"","prerelease":false,"draft":false}}]"#);
             let release = newest_update(&parse_releases(&json).unwrap(), &v("0.1.0"), false).unwrap();
-            assert_eq!(release.page_url(), "https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.2.0");
+            assert_eq!(release.page_url(), "https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.2.0");
         }
     }
 
@@ -1405,16 +1405,16 @@ mod tests {
         }
         let requests = server.join().unwrap();
         assert_eq!(requests.len(), 2);
-        assert!(requests[0].starts_with("GET /repos/ShareX/ShareX-GPUI/releases"), "{}", requests[0]);
-        assert!(requests[1].starts_with("GET /repos/ShareX/ShareX/releases"), "{}", requests[1]);
+        assert!(requests[0].starts_with("GET /repos/n3vzery/ShareX-MegaStable/releases"), "{}", requests[0]);
+        assert!(requests[1].starts_with("GET /repos/n3vzery/ShareX-MegaStable/releases"), "{}", requests[1]);
         assert!(requests[0].to_ascii_lowercase().contains("accept: application/vnd.github+json"));
     }
 
     #[test]
     fn target_repo_csharp_releases_are_ignored() {
         let csharp = r#"[
-            {"tag_name":"v22.5.0","html_url":"https://github.com/ShareX/ShareX/releases/tag/v22.5.0","prerelease":false,"draft":false,"assets":[{"name":"ShareX-22.5.0-setup.exe"}]},
-            {"tag_name":"v22.4.0","html_url":"https://github.com/ShareX/ShareX/releases/tag/v22.4.0","prerelease":false,"draft":false,"assets":[]}
+            {"tag_name":"v22.5.0","html_url":"https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v22.5.0","prerelease":false,"draft":false,"assets":[{"name":"ShareX-22.5.0-setup.exe"}]},
+            {"tag_name":"v22.4.0","html_url":"https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v22.4.0","prerelease":false,"draft":false,"assets":[]}
         ]"#;
         let releases = parse_releases_for(TARGET_REPOSITORY, csharp).unwrap();
         assert!(releases.iter().all(|r| r.repo == TARGET_REPOSITORY));
@@ -1448,9 +1448,9 @@ mod tests {
             let asset_path = format!("/{TARGET_REPOSITORY}/releases/download/{tag}/{}", slot_name(version));
             let asset_path_check = asset_path.clone();
             let (base, server) = serve_router(3, move |line| {
-                if line.starts_with("GET /repos/ShareX/ShareX-GPUI/releases") {
+                if line.starts_with("GET /repos/n3vzery/ShareX-MegaStable/releases") {
                     (200, "OK", b"[]".to_vec())
-                } else if line.starts_with("GET /repos/ShareX/ShareX/releases") {
+                } else if line.starts_with("GET /repos/n3vzery/ShareX-MegaStable/releases") {
                     (200, "OK", api_json.clone())
                 } else if line.starts_with(&format!("GET {asset_path_check} ")) {
                     (200, "OK", archive.clone())
@@ -1468,7 +1468,7 @@ mod tests {
                     assert_eq!(release.tag_name, tag);
                     assert_eq!(
                         release.page_url(),
-                        format!("https://github.com/ShareX/ShareX/releases/tag/{tag}")
+                        format!("https://github.com/n3vzery/ShareX-MegaStable/releases/tag/{tag}")
                     );
                 }
                 other => panic!("{other:?}"),
@@ -1614,11 +1614,11 @@ mod tests {
         assert!(release_base_for(RELEASE_HOST, "Other/Repo").is_err());
         assert_eq!(
             release_page_url_for("Other/Repo", "v0.5.0"),
-            "https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.5.0"
+            "https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.5.0"
         );
         assert_eq!(
             release_page_url_for(TARGET_REPOSITORY, "v0.5.0"),
-            "https://github.com/ShareX/ShareX/releases/tag/v0.5.0"
+            "https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.5.0"
         );
     }
 
@@ -1991,7 +1991,7 @@ mod tests {
         match outcome.status {
             UpdateStatus::Available(release) => {
                 assert_eq!(release.tag_name, TEST_TAG);
-                assert_eq!(release.page_url(), "https://github.com/ShareX/ShareX-GPUI/releases/tag/v0.3.0");
+                assert_eq!(release.page_url(), "https://github.com/n3vzery/ShareX-MegaStable/releases/tag/v0.3.0");
             }
             other => panic!("{other:?}"),
         }

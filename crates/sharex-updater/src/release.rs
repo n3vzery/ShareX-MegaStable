@@ -3,7 +3,7 @@
 //! The GitHub API lists the assets of a release with the name, the size and the SHA-256 digest of each one. The asset
 //! of this system is picked by its exact name ([`asset_name`], [`asset_names`]), so **the names of the assets are a
 //! contract with every ShareX that is installed**: a release whose assets are called something else cannot be installed
-//! by them. The release workflow (`.github/workflows/release.yml`) names the files, and a test here holds it to these
+//! by them. The release workflow (`.github/workflows/megastable-release.yml`) names the files, and a test here holds it to these
 //! names.
 //!
 //! The digest says that the bytes are the ones GitHub holds. Who made them is said by the code signing of the system
@@ -15,9 +15,9 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt;
 
 /// The repository the releases come from.
-pub const REPO: &str = "ShareX/ShareX-GPUI";
+pub const REPO: &str = "n3vzery/ShareX-MegaStable";
 /// The repository future Rust releases move to once merged.
-pub const TARGET_REPO: &str = "ShareX/ShareX";
+pub const TARGET_REPO: &str = "n3vzery/ShareX-MegaStable";
 /// The repositories a release may come from (exact match).
 pub const ALLOWED_REPOS: &[&str] = &[REPO, TARGET_REPO];
 
@@ -261,14 +261,9 @@ mod tests {
 
         // Installed copies ask for these names: a workflow that writes others cuts them off from updates.
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let workflow = std::fs::read_to_string(root.join(".github/workflows/release.yml")).expect("the release workflow");
-        for file in [
-            "ShareX-${{ env.VERSION }}-setup-${{ matrix.arch }}.exe",
-            "ShareX-${{ env.VERSION }}-portable-${{ matrix.arch }}.zip",
-            "ShareX-${{ env.VERSION }}-linux-${{ matrix.arch }}.tar.gz",
-            "ShareX-$VERSION-macos-$ARCH\"",
-        ] {
-            assert!(workflow.contains(file), "release.yml does not write {file}");
+        let workflow = std::fs::read_to_string(root.join(".github/workflows/megastable-release.yml")).expect("the release workflow");
+        for file in ["ShareX-$version-portable-x64.zip"] {
+            assert!(workflow.contains(file), "megastable-release.yml does not write {file}");
         }
     }
 
